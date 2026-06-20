@@ -1,0 +1,76 @@
+{
+  "phoneFormat": {
+    "type": "pattern",
+    "pattern": "^\\+\\d{1,3}-\\d{2,4}-\\d{3,4}-\\d{4}$",
+    "errorKey": "phoneFormat",
+    "message": "Phone must be in +X-XXX-XXX-XXXX format",
+    "description": "International phone: +country-area-exchange-number"
+  },
+  "username": {
+    "type": "pattern",
+    "pattern": "^[a-zA-Z0-9_-]{3,20}$",
+    "errorKey": "username",
+    "message": "Username: 3\u201320 chars, letters, digits, _, - only",
+    "description": "Standard username (alphanumeric, underscore, hyphen)"
+  },
+  "noSpecialChars": {
+    "type": "pattern",
+    "pattern": "^[a-zA-Z0-9\\s]+$",
+    "errorKey": "noSpecialChars",
+    "message": "Must not contain special characters",
+    "description": "Letters, digits and spaces only"
+  },
+  "adminAgeMinimum": {
+    "type": "crossField",
+    "errorKey": "adminAgeMinimum",
+    "message": "Admins must be at least 21 years old.",
+    "dependantField": "role",
+    "dependantValue": "Admin",
+    "validatedField": "age",
+    "rule": { "type": "min", "value": 21 }
+  },
+  "usernameAvailable": {
+    "type": "async",
+    "errorKey": "usernameAvailable",
+    "message": "This username is already taken.",
+    "description": "Checks username uniqueness via backend API",
+    "request": {
+      "method": "GET",
+      "url": "/api/check-username?username={value}"
+    },
+    "responseField": "available",
+    "debounceMs": 400
+  },
+  "emailDomainAllowed": {
+    "type": "async",
+    "errorKey": "emailDomainAllowed",
+    "message": "This email domain is not allowed.",
+    "description": "Validates email domain against allowed list via API",
+    "request": {
+      "method": "POST",
+      "url": "/api/validate-email-domain",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "email": "{value}"
+      }
+    },
+    "responseField": "allowed",
+    "debounceMs": 300
+  },
+  "creditCard": {
+    "type": "js",
+    "errorKey": "creditCard",
+    "message": "Invalid credit card number.",
+    "description": "Luhn algorithm check — loaded from external JS file",
+    "src": "/assets/validators/js/credit-card.validator.js"
+  },
+  "passwordStrength": {
+    "type": "js",
+    "errorKey": "passwordStrength",
+    "message": "Password is too weak (min 3 of 5 strength criteria).",
+    "description": "Scores password: length, upper, lower, digit, special",
+    "src": "/assets/validators/js/password-strength.validator.js"
+  }
+}

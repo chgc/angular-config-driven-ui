@@ -1,0 +1,118 @@
+{
+  "title": "User Management Dashboard",
+  "sections": [
+    {
+      "type": "form",
+      "title": "Create / Edit User",
+      "api": {
+        "save": "/users"
+      },
+      "formValidators": ["adminAgeMinimum"],
+      "fields": [
+        {
+          "key": "name",
+          "label": "Full Name",
+          "type": "text",
+          "placeholder": "Enter full name",
+          "validators": {
+            "required": true,
+            "minLength": 2,
+            "maxLength": 100
+          }
+        },
+        {
+          "key": "username",
+          "label": "Username",
+          "type": "text",
+          "placeholder": "3–20 chars, letters, digits, _, -",
+          "validators": {
+            "required": true,
+            "custom": ["username"]
+          }
+        },
+        {
+          "key": "email",
+          "label": "Email Address",
+          "type": "email",
+          "placeholder": "user@example.com",
+          "validators": {
+            "required": true,
+            "email": true
+          }
+        },
+        {
+          "key": "phone",
+          "label": "Phone Number",
+          "type": "text",
+          "placeholder": "+1-555-123-4567",
+          "validators": {
+            "custom": ["phoneFormat"]
+          }
+        },
+        {
+          "key": "role",
+          "label": "Role",
+          "type": "select",
+          "options": ["Admin", "Editor", "Viewer"],
+          "validators": {
+            "required": true
+          }
+        },
+        {
+          "key": "age",
+          "label": "Age",
+          "type": "number",
+          "placeholder": "18–120 (21+ for Admin)",
+          "validators": {
+            "required": true,
+            "min": 18,
+            "max": 120
+          }
+        },
+        {
+          "key": "active",
+          "label": "Active Account",
+          "type": "checkbox",
+          "validators": {}
+        },
+        {
+          "key": "creditCard",
+          "label": "Credit Card",
+          "type": "text",
+          "placeholder": "4111-1111-1111-1111",
+          "validators": {
+            "custom": ["creditCard"]
+          }
+        },
+        {
+          "key": "password",
+          "label": "Password",
+          "type": "text",
+          "placeholder": "Min 3 of: 8+ chars, upper, lower, digit, special",
+          "validators": {
+            "required": true,
+            "custom": ["passwordStrength"]
+          }
+        }
+      ]
+    },
+    {
+      "type": "grid",
+      "title": "Users List",
+      "gridOptions": {
+        "columns": [
+          { "field": "id", "headerName": "ID", "width": 80, "sortable": true, "filter": true },
+          { "field": "name", "headerName": "Name", "width": 200, "sortable": true, "filter": true },
+          { "field": "email", "headerName": "Email", "width": 250, "sortable": true, "filter": true },
+          { "field": "role", "headerName": "Role", "width": 120, "sortable": true, "filter": true },
+          { "field": "active", "headerName": "Active", "width": 100, "sortable": true, "filter": true, "type": "boolean" }
+        ],
+        "pagination": true,
+        "pageSize": 5
+      },
+      "api": {
+        "list": "/users"
+      }
+    }
+  ]
+}

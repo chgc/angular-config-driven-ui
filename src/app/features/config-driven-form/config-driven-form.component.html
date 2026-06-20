@@ -1,0 +1,53 @@
+<!-- Loading state -->
+@if (loading()) {
+  <div class="card">
+    <p>Loading configuration…</p>
+  </div>
+}
+
+<!-- Error state -->
+@if (error(); as err) {
+  <div class="card" style="border-left: 4px solid #ef4444;">
+    <p style="color: #ef4444; font-weight: 500;">{{ err }}</p>
+    <button class="btn btn-secondary" (click)="configService.loadConfig()">Retry</button>
+  </div>
+}
+
+<!-- Main content when config is ready -->
+@if (config(); as cfg) {
+  <h1>{{ cfg.title }}</h1>
+
+  <!-- Feedback toast -->
+  @if (feedback(); as fb) {
+    <div class="card" [style.border-left]="fb.type === 'success' ? '4px solid #22c55e' : '4px solid #ef4444'">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span [style.color]="fb.type === 'success' ? '#16a34a' : '#dc2626'">{{ fb.message }}</span>
+        <button class="btn btn-secondary" style="padding: 4px 12px;" (click)="clearFeedback()">×</button>
+      </div>
+    </div>
+  }
+
+  <!-- Form sections -->
+  @for (section of formSections; track section.title) {
+    <div class="card">
+      <h2 class="section-title">{{ section.title }}</h2>
+
+      @if (section.fields && section.fields.length > 0) {
+        <app-dynamic-form
+          [fields]="section.fields!"
+          [section]="section"
+          (formSubmit)="onFormSubmit(section, $event)"
+          (formCancel)="clearFeedback()"
+        />
+      }
+
+      <!-- Show submitted data for this section -->
+      @if (sectionData()[section.title]; as data) {
+        <details style="margin-top: 16px;">
+          <summary style="cursor: pointer; font-size: 0.85rem; color: #64748b;">View submitted data</summary>
+          <pre style="background: #f8fafc; padding: 12px; border-radius: 8px; margin-top: 8px; overflow-x: auto; font-size: 0.8rem;">{{ data | json }}</pre>
+        </details>
+      }
+    </div>
+  }
+}

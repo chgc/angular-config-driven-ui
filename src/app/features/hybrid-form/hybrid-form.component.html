@@ -1,0 +1,80 @@
+<!-- Loading -->
+@if (loading()) {
+  <div class="card"><p>Loading configuration...</p></div>
+}
+
+<!-- Error -->
+@if (error(); as err) {
+  <div class="card" style="border-left: 4px solid #ef4444;">
+    <p style="color: #ef4444; font-weight: 500;">{{ err }}</p>
+    <button class="btn btn-secondary" (click)="configService_.loadConfig()">Retry</button>
+  </div>
+}
+
+@if (config(); as cfg) {
+  <h1>{{ cfg.title }} — Hybrid Form</h1>
+
+  <div class="card" style="background: #eef2ff; border-left: 4px solid #6366f1;">
+    <p style="margin: 0 0 8px; font-size: 0.9rem; color: #4338ca;">
+      <strong>⚡ Hybrid comparison — three approaches for config‑driven forms</strong>
+    </p>
+    <ul style="margin: 0; padding-left: 20px; font-size: 0.85rem; color: #334155;">
+      <li><strong>Reactive Forms</strong> — used below. Dynamic fields via <code>FormGroup</code> + loop. Validation via <code>Validators</code> class.</li>
+      <li><strong>SignalFormControl</strong> — bridge API (<code>@angular/forms/signals/compat</code>). Same dynamic loop but validation via <code>required(p)</code>, <code>email(p)</code> schema functions. Template still uses <code>formControlName</code>.</li>
+      <li><strong>Pure Signal Forms</strong> — <code>form()</code> + <code>[formRoot]</code> + <code>[formField]</code>. Requires compile‑time known field names — unsuitable for config‑driven forms.</li>
+    </ul>
+  </div>
+
+  @for (section of formSections; track section.title) {
+    <div class="card">
+      <h2 class="section-title">{{ section.title }}</h2>
+
+      @if (form) {
+        <form [formGroup]="form" (ngSubmit)="onSubmit(section)">
+          @for (field of section.fields; track field.key) {
+            <div class="form-field" [class.checkbox-field]="field.type === 'checkbox'">
+              @if (field.type === 'checkbox') {
+                <input [id]="field.key" type="checkbox" [formControlName]="field.key" />
+                <label [for]="field.key">{{ field.label }}</label>
+              } @else {
+                <label [for]="field.key">{{ field.label }}</label>
+
+                @switch (field.type) {
+                  @case ('select') {
+                    <select [id]="field.key" [formControlName]="field.key">
+                      <option value="">-- Select --</option>
+                      @for (opt of field.options; track opt) {
+                        <option [value]="opt">{{ opt }}</option>
+                      }
+                    </select>
+                  }
+                  @case ('number') {
+                    <input [id]="field.key" type="number" [formControlName]="field.key" [placeholder]="field.placeholder ?? ''" />
+                  }
+                  @default {
+                    <input [id]="field.key" [type]="field.type" [formControlName]="field.key" [placeholder]="field.placeholder ?? ''" />
+                  }
+                }
+              }
+
+              @if (form.get(field.key)?.invalid && form.get(field.key)?.touched) {
+                <div class="error-text">{{ getError(field) }}</div>
+              }
+            </div>
+          }
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="form.invalid">Submit</button>
+          </div>
+        </form>
+      }
+
+      @if (submittedData(); as data) {
+        <details style="margin-top: 16px;">
+          <summary style="cursor: pointer; font-size: 0.85rem; color: #64748b;">View submitted data</summary>
+          <pre style="background: #f8fafc; padding: 12px; border-radius: 8px; margin-top: 8px; overflow-x: auto; font-size: 0.8rem;">{{ data | json }}</pre>
+        </details>
+      }
+    </div>
+  }
+}

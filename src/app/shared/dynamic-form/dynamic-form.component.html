@@ -1,0 +1,47 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  @for (field of fields(); track field.key) {
+    <div class="form-field" [class.checkbox-field]="field.type === 'checkbox'">
+      @if (field.type === 'checkbox') {
+        <input [id]="field.key" type="checkbox" [formControlName]="field.key" />
+        <label [for]="field.key">{{ field.label }}</label>
+      } @else {
+        <label [for]="field.key">{{ field.label }}</label>
+
+        @switch (field.type) {
+          @case ('select') {
+            <select [id]="field.key" [formControlName]="field.key">
+              <option value="">-- Select --</option>
+              @for (opt of field.options; track opt) {
+                <option [value]="opt">{{ opt }}</option>
+              }
+            </select>
+          }
+          @case ('number') {
+            <input [id]="field.key" type="number" [formControlName]="field.key" [placeholder]="field.placeholder ?? ''" />
+          }
+          @default {
+            <input [id]="field.key" [type]="field.type" [formControlName]="field.key" [placeholder]="field.placeholder ?? ''" />
+          }
+        }
+      }
+
+      @if (form.get(field.key)?.invalid && form.get(field.key)?.touched) {
+        <div class="error-text">{{ getError(field) }}</div>
+      }
+    </div>
+  }
+
+  <!-- Cross-field validation errors -->
+  @if (formErrors.length > 0) {
+    <div class="form-errors">
+      @for (err of formErrors; track err) {
+        <div class="error-text">{{ err }}</div>
+      }
+    </div>
+  }
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" [disabled]="form.invalid">Submit</button>
+    <button type="button" class="btn btn-secondary" (click)="onCancel()">Cancel</button>
+  </div>
+</form>

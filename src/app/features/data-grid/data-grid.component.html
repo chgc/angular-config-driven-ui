@@ -1,0 +1,40 @@
+<!-- Loading state -->
+@if (loading()) {
+  <div class="card">
+    <p>Loading configuration…</p>
+  </div>
+}
+
+<!-- Error state -->
+@if (error(); as err) {
+  <div class="card" style="border-left: 4px solid #ef4444;">
+    <p style="color: #ef4444; font-weight: 500;">{{ err }}</p>
+    <button class="btn btn-secondary" (click)="configService.loadConfig()">Retry</button>
+  </div>
+}
+
+<!-- Main content -->
+@if (config(); as cfg) {
+  <h1>{{ cfg.title }} — Grid View</h1>
+
+  @for (section of gridSections; track section.title) {
+    <div class="card">
+      <h2 class="section-title">{{ section.title }}</h2>
+
+      @if (gridLoading()) {
+        <p>Loading data…</p>
+      }
+
+      <div style="height: 400px; width: 100%;">
+        <ag-grid-angular
+          class="ag-theme-quartz"
+          style="height: 100%; width: 100%;"
+          [rowData]="rowData()"
+          [columnDefs]="columnDefs()"
+          [gridOptions]="gridOptions()"
+          (gridReady)="onGridReady(section)"
+        />
+      </div>
+    </div>
+  }
+}
