@@ -290,6 +290,40 @@ Add a `roles` property to `FormFieldConfig` that controls field visibility based
 ### 12. 📝 i18n for labels and error messages
 Use `@angular/localize` or a custom translation service to resolve `label` and validation `message` values from translation keys instead of hardcoded strings in the config.
 
+### 13. 🪟 Modal / side-panel from grid actions
+Extend `GridColumnConfig` with an `action` property that renders a button or link in the column (e.g., "Edit", "Delete", "View Details"). When clicked, it opens a modal or side panel whose content and form fields are also defined in the config.
+
+```json
+{
+  "field": "actions",
+  "headerName": "",
+  "type": "action",
+  "actions": [
+    {
+      "label": "Edit",
+      "icon": "edit",
+      "modal": "user-edit",
+      "api": { "get": "/users/{id}", "save": "/users/{id}" }
+    },
+    {
+      "label": "Delete",
+      "icon": "trash",
+      "confirm": "Delete this user?",
+      "api": { "delete": "/users/{id}" }
+    }
+  ]
+}
+```
+
+The grid component would:
+1. Render an action column with buttons
+2. On click, resolve `{id}` from the row data
+3. Fetch modal content from the `get` endpoint
+4. Render a config-driven form inside the modal
+5. On save, call the `save` endpoint; on delete, call `delete`
+
+This would make ag-Grid sections fully interactive — not just read-only tables but operational dashboards with create, read, update, and delete flows, all driven by JSON config.
+
 ---
 
 ## 📄 License
