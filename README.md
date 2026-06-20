@@ -324,6 +324,69 @@ The grid component would:
 
 This would make ag-Grid sections fully interactive — not just read-only tables but operational dashboards with create, read, update, and delete flows, all driven by JSON config.
 
+### 14. 📊 Dashboard widget layout from config
+Extend `DisplayConfig` to support a new section type `type: 'dashboard'` that composes multiple widgets into a grid layout. Each widget can be a form, a grid, action buttons, or a combination — all positioned by a layout system.
+
+```json
+{
+  "type": "dashboard",
+  "title": "User Management",
+  "layout": {
+    "columns": 3,
+    "gap": 16
+  },
+  "widgets": [
+    {
+      "id": "stats-bar",
+      "type": "statCards",
+      "width": 3,
+      "cards": [
+        { "label": "Total Users", "api": "/api/users/count", "icon": "people" },
+        { "label": "Active Today", "api": "/api/users/active-today", "icon": "trending" },
+        { "label": "Pending Approval", "api": "/api/users/pending", "icon": "clock" }
+      ]
+    },
+    {
+      "id": "recent-users",
+      "type": "grid",
+      "width": 2,
+      "title": "Recent Users",
+      "gridOptions": {
+        "columns": [
+          { "field": "name", "headerName": "Name" },
+          { "field": "role", "headerName": "Role" },
+          { "field": "actions", "type": "action", "actions": [
+            { "label": "Edit", "modal": "user-edit", "api": { "get": "/users/{id}" } }
+          ]}
+        ],
+        "pageSize": 5
+      },
+      "api": { "list": "/api/users?limit=5" }
+    },
+    {
+      "id": "quick-add",
+      "type": "form",
+      "width": 1,
+      "title": "Quick Add User",
+      "fields": [
+        { "key": "name", "label": "Name", "type": "text", "validators": { "required": true } },
+        { "key": "email", "label": "Email", "type": "email", "validators": { "required": true, "email": true } },
+        { "key": "role", "label": "Role", "type": "select", "options": ["Admin", "Editor", "Viewer"], "validators": { "required": true } }
+      ],
+      "api": { "save": "/api/users" }
+    }
+  ]
+}
+```
+
+The dashboard component would:
+1. Parse the layout config to build a CSS Grid (or flexbox) with `columns` and `gap`
+2. Each `widget` occupies `width` columns
+3. Render each widget by its `type` — reusing the existing form and grid components, plus new widget types (`statCards`, `actionButtons`, `chart`)
+4. Widgets can emit events that trigger actions in other widgets (e.g., "Quick Add" form submission refreshes the "Recent Users" grid)
+
+This is the ultimate expression of config-driven UI — a full dashboard built entirely from JSON, with no application code changes between deployments.
+
 ---
 
 ## 📄 License
